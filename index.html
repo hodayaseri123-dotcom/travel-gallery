@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8">
+  <title>מטיילת בעולם</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+
+    header {
+      background-color: #2e8b57;
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 36px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 18px;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    #uploadContainer {
+      margin: 20px auto;
+      padding: 20px;
+      background-color: white;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    input[type="file"] {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 25px;
+      font-size: 16px;
+      background-color: #2e8b57;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #276847;
+    }
+
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #gallery img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    #gallery img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background-color: #2e8b57;
+      color: white;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>מטיילת בעולם</h1>
+  <p>חוויות, תמונות וסיפורים מכל פינה בעולם</p>
+</header>
+
+<div id="uploadContainer">
+  <input type="file" id="fileInput" accept="image/*">
+  <br>
+  <button onclick="uploadImage()">UPLOAD</button>
+</div>
+
+<div id="gallery"></div>
+
+<script>
+  const cloudName = "dyfru3cgs"; // שם הענן שלך
+  const uploadPreset = "unsigned_upload"; // שם ה-preset שלך
+
+  const gallery = document.getElementById("gallery");
+
+  function addImage(url) {
+    const img = document.createElement("img");
+    img.src = url;
+    gallery.prepend(img); // מוסיף את התמונה לראש הגלריה
+  }
+
+  function uploadImage() {
+    const fileInput = document.getElementById("fileInput");
+    const file = fileInput.files[0];
+
+    if (!file) {
+      alert("בחרי תמונה קודם");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", uploadPreset);
+
+    fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: "POST",
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      alert("התמונה הועלתה בהצלחה!");
+      addImage(data.secure_url);
+    })
+    .catch(() => {
+      alert("שגיאה בהעלאה");
+    });
+  }
+
+  // כאן אפשר להוסיף תמונות דיפולטיביות (נופים מרחבי העולם)
+  const defaultImages = [
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+    "https://images.unsplash.com/photo-1519817914152-22a3ef0fa4c0",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    "https://images.unsplash.com/photo-1491553895911-0055eca6402d",
+    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800",
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470"
+  ];
+
+  // מציג תמונות דיפולטיביות בגלריה
+  defaultImages.forEach(addImage);
+
+</script>
+
+<footer>
+  &copy; 2025 מטיילת בעולם
+</footer>
+
+</body>
+</html>
